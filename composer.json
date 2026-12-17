@@ -13,7 +13,7 @@
         "phpunit/phpunit": "^12.5.12"
     },
     "repositories": [
-        {"type": "git", "url": "git@github.com:gulkinnos/gulkinnos-resume.git", "only": ["gulkinnos/resume"]}
+        {"type": "git", "url": "git@github.com:gulkinnos/resume.git", "only": ["gulkinnos/resume"]}
     ],
     "autoload": {
         "psr-4": {

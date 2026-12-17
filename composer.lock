@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "febbd47a5afacae290028e9e50db3a65",
+    "content-hash": "09211979948930f4975c96733299b80e",
     "packages": [
         {
             "name": "brick/math",
@@ -658,7 +658,7 @@
             "version": "dev-main",
             "source": {
                 "type": "git",
-                "url": "git@github.com:gulkinnos/gulkinnos-resume.git",
+                "url": "git@github.com:gulkinnos/resume.git",
                 "reference": "0a63469a5e9df4ddc2f1fb4007f621468425b705"
             },
             "require": {
