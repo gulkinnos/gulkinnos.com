@@ -14,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('manage-resumes', fn (User $user): bool => $user->is_admin);
+        Gate::define('manage-site', fn (User $user): bool => $user->is_admin);
 
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');

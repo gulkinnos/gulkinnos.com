@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Gulkinnos\Resume\Models\Resume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -36,6 +37,64 @@ class SiteTest extends TestCase
         $this->assertAuthenticatedAs($admin);
         $this->post(route('logout'))->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_site_administration_and_phpmyadmin_require_an_administrator(): void
+    {
+        config(['administration.phpmyadmin_enabled' => true, 'administration.deploy_enabled' => true]);
+        Process::fake();
+
+        $this->get(route('admin.home'))->assertRedirect(route('login'));
+        $this->post(route('admin.deploy'))->assertRedirect(route('login'));
+        $this->get('/admin/phpmyadmin/authorize')->assertForbidden();
+
+        $this->actingAs($this->user(false));
+        $this->get(route('admin.home'))->assertForbidden();
+        $this->post(route('admin.deploy'))->assertForbidden();
+        $this->get('/admin/phpmyadmin/authorize')->assertForbidden();
+        Process::assertNothingRan();
+    }
+
+    public function test_operational_tools_are_disabled_until_configured(): void
+    {
+        Process::fake();
+        $this->actingAs($this->user());
+        $this->get(route('admin.home'))->assertOk()->assertDontSee('Open phpMyAdmin')->assertDontSee('Deploy updates');
+        $this->get('/admin/phpmyadmin/authorize')->assertForbidden();
+        $this->post(route('admin.deploy'))->assertNotFound();
+        Process::assertNothingRan();
+    }
+
+    public function test_administrator_can_request_the_fixed_deployment_service(): void
+    {
+        config(['administration.phpmyadmin_enabled' => true, 'administration.deploy_enabled' => true]);
+        Process::fake([
+            '*systemctl*show*' => Process::result(output: "LoadState=loaded\nActiveState=inactive\nResult=success\n"),
+            '*sudo*systemctl*start*' => Process::result(),
+        ]);
+
+        $this->actingAs($this->user());
+        $this->get(route('admin.home'))->assertOk()->assertSee('Open phpMyAdmin')->assertSee('Deploy updates')->assertSee('Ready');
+        $this->get('/admin/phpmyadmin/authorize')->assertNoContent();
+        $this->post(route('admin.deploy'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+
+        $command = ['/usr/bin/sudo', '-n', '/usr/bin/systemctl', 'start', '--no-block', 'gulkinnos-deploy.service'];
+        Process::assertDidntRun($command);
+        $this->post(route('admin.deploy'), ['password' => 'a-test-password', 'command' => 'arbitrary'])
+            ->assertRedirect(route('admin.home'))->assertSessionHas('status');
+        Process::assertRanTimes($command, 1);
+    }
+
+    public function test_running_deployment_cannot_be_started_again(): void
+    {
+        config(['administration.deploy_enabled' => true]);
+        Process::fake([
+            '*systemctl*show*' => Process::result(output: "LoadState=loaded\nActiveState=activating\nResult=success\n"),
+        ]);
+
+        $this->actingAs($this->user());
+        $this->post(route('admin.deploy'), ['password' => 'a-test-password'])->assertSessionHasErrors('deployment');
+        Process::assertDidntRun(['/usr/bin/sudo', '-n', '/usr/bin/systemctl', 'start', '--no-block', 'gulkinnos-deploy.service']);
     }
 
     public function test_installed_resume_assets_render_through_the_host_vite_build(): void

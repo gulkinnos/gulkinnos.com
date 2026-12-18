@@ -1,0 +1,20 @@
+[Unit]
+Description=Deploy gulkinnos.com updates
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=www-data
+WorkingDirectory=/var/www/gulkinnos-app
+StateDirectory=gulkinnos-deploy
+StateDirectoryMode=2750
+UMask=0027
+Environment="PATH=/opt/gulkinnos-node/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="GIT_SSH_COMMAND=/usr/bin/ssh -i /home/deploy/.ssh/gulkinnos-resume -o IdentitiesOnly=yes -o BatchMode=yes"
+ExecStart=/usr/bin/bash /var/www/gulkinnos-app/scripts/deploy-updates.sh
+TimeoutStartSec=45min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,7 +16,13 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
-    Route::get('/admin', fn () => Route::has('resume.dashboard')
-        ? to_route('resume.dashboard')
-        : redirect()->route('home'))->name('admin.home');
 });
+
+Route::middleware(['auth', 'can:manage-site'])->group(function (): void {
+    Route::get('/admin', [AdministrationController::class, 'index'])->name('admin.home');
+    Route::post('/admin/deploy', [AdministrationController::class, 'deploy'])
+        ->middleware('throttle:5,1')->name('admin.deploy');
+});
+
+// Nginx uses this endpoint for every phpMyAdmin request, including its assets.
+Route::get('/admin/phpmyadmin/authorize', [AdministrationController::class, 'authorizePhpMyAdmin']);
