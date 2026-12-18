@@ -27,7 +27,7 @@ finish() {
 main() {
     cd /var/www/gulkinnos-app
     local php=/usr/bin/php8.6
-    local current target database backup
+    local current target database backup module_revision
 
     exec 9>"$state/deploy.lock"
     flock -n 9 || { echo 'Another deployment is running.' >&2; exit 1; }
@@ -55,13 +55,15 @@ main() {
 
     (
         cd "$stage"
-        "$php" /usr/bin/composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+        "$php" /usr/bin/composer update gulkinnos/resume --no-dev --prefer-dist --no-interaction --optimize-autoloader
         "$php" /usr/bin/composer check-platform-reqs --no-dev
         npm ci --include=dev --ignore-scripts
         npm run build
         test -s public/build/manifest.json
-        "$php" -r 'require "vendor/autoload.php"; echo "Locked resume: ", Composer\InstalledVersions::getReference("gulkinnos/resume"), PHP_EOL;'
     )
+    module_revision=$(cd "$stage" && "$php" -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getReference("gulkinnos/resume");')
+    [[ "$module_revision" =~ ^[a-f0-9]{40}$ ]] || { echo 'Could not determine the resolved résumé package revision.' >&2; exit 1; }
+    echo "Resolved résumé package: $module_revision"
 
     # Obtain the effective database name without printing credentials or parsing .env in Bash.
     database=$("$php" -r '
@@ -122,7 +124,7 @@ main() {
     "$php" artisan view:cache
     "$php" artisan queue:restart
     "$php" artisan up
-    echo "Deployment completed: $target"
+    echo "Deployment completed: host $target, résumé $module_revision"
 }
 
 main "$@"
