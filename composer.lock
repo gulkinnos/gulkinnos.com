@@ -659,7 +659,7 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:gulkinnos/resume.git",
-                "reference": "0a63469a5e9df4ddc2f1fb4007f621468425b705"
+                "reference": "1723e4a16a372ce4a7633150352ea05bcaee0e76"
             },
             "require": {
                 "laravel/framework": "^13.17",
@@ -697,7 +697,7 @@
                 "proprietary"
             ],
             "description": "Blade and Fomantic UI résumé management for Laravel.",
-            "time": "2026-12-17T20:02:59+00:00"
+            "time": "2026-12-18T16:41:24+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
