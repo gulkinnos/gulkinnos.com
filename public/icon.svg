@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <title>gulkinnos</title>
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="#47e4fc" stroke="#13869a" stroke-width="2"/>
-  <path d="M10 22H54M10 42H54M22 10V54M42 10V54" fill="none" stroke="#091d3a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="13" y="13" width="38" height="38" rx="7" fill="#091d3a"/>
-  <g transform="translate(31 32) scale(0.67) translate(-32 -32)"><path fill="#ffffff" d="M8 50Q16 43 16 30A16.5 16.5 0 0 1 49 29L57 33 46 37Q42 50 24 50Z"/>
-  <circle cx="37" cy="25" r="4.5" fill="#091d3a"/>
-  </g><circle cx="44" cy="41" r="3.6" fill="#47e4fc"/>
-</svg>
