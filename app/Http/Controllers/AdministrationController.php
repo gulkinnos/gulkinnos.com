@@ -11,8 +11,12 @@ class AdministrationController extends Controller
 {
     public function index(DeploymentService $deployment): Response
     {
+        $versions = config('administration.deploy_enabled') ? $deployment->versions() : null;
+
         return response()->view('admin.index', [
             'deploymentStatus' => config('administration.deploy_enabled') ? $deployment->status() : null,
+            'currentVersion' => $versions['current'] ?? null,
+            'availableUpdates' => $versions['updates'] ?? null,
         ])->header('Cache-Control', 'private, no-store');
     }
 

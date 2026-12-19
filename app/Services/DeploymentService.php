@@ -11,6 +11,44 @@ class DeploymentService
 
     private const STATUS_FILE = '/var/lib/gulkinnos-deploy/status';
 
+    public function versions(): array
+    {
+        $current = $this->gitLines(['log', '-1', '--format=%h%x09%s', 'HEAD']);
+        $updates = $this->gitLines([
+            'log', '--format=%h%x09%s',
+            'HEAD..refs/remotes/origin/main',
+        ]);
+
+        return [
+            'current' => $current === null || $current === [] ? null : $this->parseCommit($current[0]),
+            'updates' => $updates === null ? null : array_map(fn (string $line): array => $this->parseCommit($line), $updates),
+        ];
+    }
+
+    private function gitLines(array $arguments): ?array
+    {
+        try {
+            $result = Process::path(base_path())->timeout(5)->run(array_merge(['/usr/bin/git'], $arguments));
+        } catch (Throwable) {
+            return null;
+        }
+
+        if ($result->failed()) {
+            return null;
+        }
+
+        $output = trim($result->output());
+
+        return $output === '' ? [] : explode("\n", $output);
+    }
+
+    private function parseCommit(string $line): array
+    {
+        [$hash, $subject] = array_pad(explode("\t", $line, 2), 2, '');
+
+        return ['hash' => $hash, 'subject' => $subject];
+    }
+
     public function status(): string
     {
         try {

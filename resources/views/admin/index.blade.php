@@ -45,6 +45,35 @@
             <section class="ui segment">
                 <h2 class="ui header">Deploy updates</h2>
                 <p>Deploy the latest host main commit and its locked résumé package. The application will briefly enter maintenance mode.</p>
+                <div class="ui two column stackable grid">
+                    <div class="column">
+                        <h3 class="ui header">Current Version</h3>
+                        @if ($currentVersion)
+                            <p><code>{{ $currentVersion['hash'] }}</code><br>{{ $currentVersion['subject'] }}</p>
+                        @else
+                            <p>Version details unavailable.</p>
+                        @endif
+                    </div>
+                    <div class="column">
+                        <h3 class="ui header">Available updates</h3>
+                        @if ($availableUpdates === null)
+                            <p>Update list unavailable. Refresh it after the deployment service has fetched the main branch.</p>
+                        @elseif (count($availableUpdates) === 0)
+                            <p>No updates available.</p>
+                        @else
+                            <div class="ui relaxed divided list">
+                                @foreach ($availableUpdates as $update)
+                                    <div class="item">
+                                        <div class="content">
+                                            <div class="header"><code>{{ $update['hash'] }}</code> {{ $update['subject'] }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                        <p class="ui tiny grey text">Compared with the most recently fetched origin/main reference.</p>
+                    </div>
+                </div>
                 <p>Deployment status <strong>{{ $deploymentStatus }}</strong></p>
                 <a href="{{ route('admin.home') }}">Refresh status</a>
                 @if ($deploymentStatus === 'Failed')
