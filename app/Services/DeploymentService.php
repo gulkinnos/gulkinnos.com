@@ -13,9 +13,9 @@ class DeploymentService
 
     public function versions(): array
     {
-        $current = $this->gitLines(['log', '-1', '--format=%h%x09%s', 'HEAD']);
+        $current = $this->gitLines(['log', '-1', '--format=%h%x09%cI%x09%s', 'HEAD']);
         $updates = $this->gitLines([
-            'log', '--format=%h%x09%s',
+            'log', '--format=%h%x09%cI%x09%s',
             'HEAD..refs/remotes/origin/main',
         ]);
 
@@ -28,7 +28,9 @@ class DeploymentService
     private function gitLines(array $arguments): ?array
     {
         try {
-            $result = Process::path(base_path())->timeout(5)->run(array_merge(['/usr/bin/git'], $arguments));
+            $result = Process::path(base_path())->timeout(5)->run(array_merge([
+                '/usr/bin/git', '-c', 'safe.directory='.base_path(),
+            ], $arguments));
         } catch (Throwable) {
             return null;
         }
@@ -44,9 +46,9 @@ class DeploymentService
 
     private function parseCommit(string $line): array
     {
-        [$hash, $subject] = array_pad(explode("\t", $line, 2), 2, '');
+        [$hash, $timestamp, $subject] = array_pad(explode("\t", $line, 3), 3, '');
 
-        return ['hash' => $hash, 'subject' => $subject];
+        return ['hash' => $hash, 'timestamp' => $timestamp, 'subject' => $subject];
     }
 
     public function status(): string

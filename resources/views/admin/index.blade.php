@@ -49,7 +49,11 @@
                     <div class="column">
                         <h3 class="ui header">Current Version</h3>
                         @if ($currentVersion)
-                            <p><code>{{ $currentVersion['hash'] }}</code><br>{{ $currentVersion['subject'] }}</p>
+                            <p>
+                                <code>{{ $currentVersion['hash'] }}</code><br>
+                                <time datetime="{{ $currentVersion['timestamp'] }}">{{ $currentVersion['timestamp'] }}</time><br>
+                                {{ $currentVersion['subject'] }}
+                            </p>
                         @else
                             <p>Version details unavailable.</p>
                         @endif
@@ -57,7 +61,7 @@
                     <div class="column">
                         <h3 class="ui header">Available updates</h3>
                         @if ($availableUpdates === null)
-                            <p>Update list unavailable. Refresh it after the deployment service has fetched the main branch.</p>
+                            <p>Update list unavailable. The production checkout or its cached main branch reference could not be read.</p>
                         @elseif (count($availableUpdates) === 0)
                             <p>No updates available.</p>
                         @else
@@ -65,7 +69,11 @@
                                 @foreach ($availableUpdates as $update)
                                     <div class="item">
                                         <div class="content">
-                                            <div class="header"><code>{{ $update['hash'] }}</code> {{ $update['subject'] }}</div>
+                                            <div class="header"><code>{{ $update['hash'] }}</code></div>
+                                            <div class="description">
+                                                <time datetime="{{ $update['timestamp'] }}">{{ $update['timestamp'] }}</time><br>
+                                                {{ $update['subject'] }}
+                                            </div>
                                         </div>
                                     </div>
                                 @endforeach
