@@ -659,7 +659,7 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:gulkinnos/gulkinnos-files.git",
-                "reference": "8981c72720ca2ec8378b4fde68a0c307120e1f42"
+                "reference": "e332f75f12f13ad024f7747cab4e000b98d501d2"
             },
             "require": {
                 "ext-sodium": "*",
@@ -698,7 +698,7 @@
                 "proprietary"
             ],
             "description": "Private uploads and shareable download links for Laravel.",
-            "time": "2026-12-23T14:07:33+00:00"
+            "time": "2026-12-23T14:48:11+00:00"
         },
         {
             "name": "gulkinnos/resume",
