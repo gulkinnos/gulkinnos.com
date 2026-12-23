@@ -33,6 +33,14 @@
             </section>
         @endif
 
+        @if (Route::has('files.index'))
+            <section class="ui segment">
+                <h2 class="ui header">Files</h2>
+                <p>Organize uploads, share download links and unlock encrypted files.</p>
+                <a class="ui primary button" href="{{ route('files.index') }}">Manage files</a>
+            </section>
+        @endif
+
         @if (config('administration.phpmyadmin_enabled'))
             <section class="ui segment">
                 <h2 class="ui header">Database</h2>

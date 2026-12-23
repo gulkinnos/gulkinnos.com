@@ -6,6 +6,7 @@ use App\Models\User;
 use Gulkinnos\Resume\Models\Resume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -95,6 +96,26 @@ class SiteTest extends TestCase
         $this->actingAs($this->user());
         $this->post(route('admin.deploy'), ['password' => 'a-test-password'])->assertSessionHasErrors('deployment');
         Process::assertDidntRun(['/usr/bin/sudo', '-n', '/usr/bin/systemctl', 'start', '--no-block', 'gulkinnos-deploy.service']);
+    }
+
+    public function test_file_manager_uses_host_authorization_navigation_and_assets(): void
+    {
+        if (! Route::has('files.index')) {
+            $this->actingAs($this->user())->get(route('admin.home'))->assertOk()->assertDontSee('Manage files');
+
+            return;
+        }
+
+        $this->get('/admin/files')->assertRedirect(route('login'));
+        $this->actingAs($this->user(false))->get('/admin/files')->assertForbidden();
+        $admin = new User(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'a-test-password']);
+        $admin->is_admin = true;
+        $admin->save();
+        $this->actingAs($admin)->get(route('admin.home'))->assertOk()->assertSee(route('files.index'));
+        $this->get('/admin/files')->assertOk()
+            ->assertSee(Vite::asset(config('files.css')), false)
+            ->assertSee(Vite::asset(config('files.js')), false)
+            ->assertSee('Encrypt all files in this upload');
     }
 
     public function test_installed_resume_assets_render_through_the_host_vite_build(): void

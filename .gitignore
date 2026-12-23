@@ -13,6 +13,8 @@
 /.vscode
 /.zed
 /auth.json
+/composer.local.json
+/composer.local.lock
 /README.private.md
 /deploy/README.md
 /node_modules

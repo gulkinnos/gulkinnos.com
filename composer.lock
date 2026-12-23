@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "09211979948930f4975c96733299b80e",
+    "content-hash": "75395355a2d4b706bfbd0ba2c469d43a",
     "packages": [
         {
             "name": "brick/math",
@@ -652,6 +652,53 @@
             ],
             "time": "2026-08-24T09:06:52+00:00",
             "published-time": "2026-08-24T09:07:57+00:00"
+        },
+        {
+            "name": "gulkinnos/files",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:gulkinnos/gulkinnos-files.git",
+                "reference": "8981c72720ca2ec8378b4fde68a0c307120e1f42"
+            },
+            "require": {
+                "ext-sodium": "*",
+                "laravel/framework": "^13.17",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^11.0",
+                "phpunit/phpunit": "^12.5.12"
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Gulkinnos\\Files\\FilesServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Gulkinnos\\Files\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Gulkinnos\\Files\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php vendor/bin/phpunit"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Private uploads and shareable download links for Laravel.",
+            "time": "2026-12-23T14:07:33+00:00"
         },
         {
             "name": "gulkinnos/resume",
@@ -7913,6 +7960,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "gulkinnos/files": 20,
         "gulkinnos/resume": 20
     },
     "prefer-stable": false,
