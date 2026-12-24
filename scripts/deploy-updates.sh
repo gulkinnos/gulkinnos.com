@@ -58,6 +58,7 @@ main() {
         "$php" /usr/bin/composer update gulkinnos/resume --no-dev --prefer-dist --no-interaction --optimize-autoloader
         "$php" /usr/bin/composer check-platform-reqs --no-dev
         npm ci --include=dev --ignore-scripts
+        npm ci --prefix vendor/gulkinnos/files
         npm run build
         test -s public/build/manifest.json
     )
