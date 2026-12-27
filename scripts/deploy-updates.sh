@@ -27,6 +27,7 @@ finish() {
 main() {
     cd /var/www/gulkinnos-app
     local php=/usr/bin/php8.6
+    local composer=/opt/gulkinnos-composer/composer.phar
     local current target database backup module_revision
 
     exec 9>"$state/deploy.lock"
@@ -49,14 +50,17 @@ main() {
         exit 1
     }
 
+    [[ -r "$composer" ]] || { echo "Dedicated Composer PHAR is not readable: $composer" >&2; exit 1; }
+    "$php" "$composer" --version --no-interaction
+
     echo "Preparing release $target (current: $current)"
     stage=$(mktemp -d "$state/stage.XXXXXX")
     git archive "$target" | tar -x -C "$stage"
 
     (
         cd "$stage"
-        "$php" /usr/bin/composer update gulkinnos/resume --no-dev --prefer-dist --no-interaction --optimize-autoloader
-        "$php" /usr/bin/composer check-platform-reqs --no-dev
+        "$php" "$composer" update gulkinnos/resume --no-dev --prefer-dist --no-interaction --optimize-autoloader
+        "$php" "$composer" check-platform-reqs --no-dev
         npm ci --include=dev --ignore-scripts
         npm ci --prefix vendor/gulkinnos/files
         npm run build
