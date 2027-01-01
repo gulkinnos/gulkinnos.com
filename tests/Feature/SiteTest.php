@@ -20,7 +20,7 @@ class SiteTest extends TestCase
 
         $path = $response->baseResponse->getFile()->getPathname();
         $this->assertSame(resource_path('landing.html'), $path);
-        $response->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+        $response->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     }
 
     public function test_only_administrators_can_manage_resumes(): void

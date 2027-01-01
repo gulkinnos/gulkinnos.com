@@ -13,7 +13,7 @@ class ContentSecurityPolicy
         $response = $next($request);
 
         if (! $response->headers->has('Content-Security-Policy') && ! (app()->isLocal() && is_file(public_path('hot')))) {
-            $response->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+            $response->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
         }
 
         return $response;
